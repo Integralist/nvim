@@ -1,6 +1,71 @@
 ## Installation
 
-Download these files into `~/.config/nvim/`
+Put these files in `~/.config/nvim/`. On macOS, install Neovim 0.12 or later
+and the tools for the features you use:
+
+```bash
+brew install neovim git ripgrep tree-sitter-cli
+xcode-select --install # If the Apple Command Line Tools are not installed
+```
+
+Git fetches plugins, ripgrep powers search, and the Tree-sitter CLI and C
+compiler build syntax parsers. The Apple Command Line Tools also provide
+`make` for Telescope's native sorter.
+
+Open Neovim and run `:Lazy sync` to install plugins. Run `:TSUpdate` to
+update Tree-sitter parsers.
+
+### Language servers
+
+Mason installs the configured language servers when Neovim starts. Use
+`:Mason` to check their status, or run `:MasonInstall <package>` to install
+one by name. Install the build runtimes that the packages need and make them
+available on Neovim's `PATH`:
+
+```bash
+brew install go fnm python ruby rustup
+fnm install --lts
+rustup default stable
+```
+
+Initialize fnm in your shell and select an installed Node version before
+launching Neovim. Mason uses npm for several servers, Python for Python LSP,
+and RubyGems for Ruby LSP.
+
+| Languages | Mason package names |
+| --- | --- |
+| Bash, Dockerfile, Vimscript | `bash-language-server`, `dockerfile-language-server`, `vim-language-server` |
+| Go, Rust, Zig | `gopls`, `rust-analyzer`, `zls` |
+| HTML, JavaScript/TypeScript, JSON | `html-lsp`, `typescript-language-server`, `json-lsp` |
+| Lua, Markdown, Python, Ruby | `lua-language-server`, `marksman`, `python-lsp-server`, `ruby-lsp` |
+| Dagger, Helm, Terraform | `cuelsp`, `helm-ls`, `terraform-ls`, `tflint` |
+| TOML, YAML | `taplo`, `yaml-language-server` |
+
+For standalone CUE projects, install the separate `cue lsp` server with
+`brew install cue`. For Helm work, install the `helm` CLI with
+`brew install helm`.
+
+### Optional features
+
+- The terminal monitor uses `htop`: `brew install htop`.
+- The feed reader uses Pandoc. Its plugin build runs `brew install pandoc`;
+  you can also run that command directly.
+- Go debugging and standard-library lookup install Delve and `stdsym` through
+  plugin build hooks. To install them manually:
+
+  ```bash
+  go install github.com/go-delve/delve/cmd/dlv@latest
+  go install github.com/lotusirous/gostdsym/stdsym@latest
+  ```
+
+- The fzf plugin installs its binary through its build hook. Image previews
+  use `ttyimg`, installed by `:NeoImg Install`, and require a terminal that
+  supports the Kitty graphics protocol. For document previews, install
+  LibreOffice with `brew install --cask libreoffice` and put `soffice` on
+  your `PATH`.
+
+For tools installed with `go install`, put `GOBIN` (or `$(go env GOPATH)/bin`
+when `GOBIN` is unset) on your `PATH`.
 
 ## Screenshots
 
@@ -170,7 +235,7 @@ Tools configured for `nvim-lint` and `conform.nvim` in
 
 ### Homebrew
 
-Install all available linter and formatter CLI tools via Homebrew:
+Install the Homebrew tools for the file types you work with:
 
 ```bash
 brew install \
@@ -186,7 +251,6 @@ brew install \
   jq \
   js-beautify \
   jsonlint \
-  markdownlint-cli \
   ruff \
   shellcheck \
   spectral-cli \
@@ -201,8 +265,9 @@ brew install \
 ```
 
 > [!NOTE]
-> `terraform_fmt` relies on `terraform` or `tofu`. Install Terraform via
-> `brew install hashicorp/tap/terraform` or OpenTofu via `brew install opentofu`.
+> The configured `terraform_fmt` formatter calls `terraform`. Install it with
+> `brew install hashicorp/tap/terraform`. To use OpenTofu instead, run
+> `brew install opentofu` and switch the formatter to `tofu_fmt`.
 
 ### Other Package Managers
 
@@ -220,8 +285,20 @@ go install github.com/incu6us/goimports-reviser/v3@latest
 #### Node (`npm`)
 
 ```bash
-npm install -g alex fixjson
+npm install -g alex markdownlint-cli fixjson
 ```
+
+`markdownlint-cli` provides the `markdownlint` executable. With fnm, global
+npm packages belong to the selected Node version. If Markdown linting reports
+`ENOENT` after you change the default version, reinstall the tools there:
+
+```bash
+fnm exec --using=default npm install -g alex markdownlint-cli fixjson
+```
+
+If a project selects a different Node version, install the tools under that
+version too. Reopen Neovim and run
+`:echo [exepath('alex'), exepath('markdownlint')]` to confirm it can find both.
 
 #### Python (`pipx`)
 
