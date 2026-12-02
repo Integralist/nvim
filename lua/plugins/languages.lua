@@ -7,5 +7,8 @@ return {
 	},
 	{
 		"ziglang/zig.vim",
+	},
+	{
+		"jjo/vim-cue",
 	}
 }
